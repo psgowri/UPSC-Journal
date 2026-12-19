@@ -1,10 +1,9 @@
-name: UPSC Fast Interactive Journal V5
+name: UPSC Fast Interactive Journal V6
 
 on:
   push:
     branches:
       - main
-
     paths:
       - "content/**"
       - "quartz/**"
@@ -25,7 +24,9 @@ jobs:
 
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 25
 
     steps:
 
@@ -39,7 +40,13 @@ jobs:
         with:
           node-version: 24
 
-      - name: Prepare content
+      - name: Verify operating system
+        run: |
+          cat /etc/os-release
+          node --version
+          npm --version
+
+      - name: Prepare website folders
         run: |
           mkdir -p content
           mkdir -p quartz/static
@@ -118,36 +125,36 @@ jobs:
               body {
                 display: flex;
                 flex-direction: column;
-                color: var(--text);
                 background: var(--background);
+                color: var(--text);
                 font-family: sans-serif;
               }
 
               header {
                 min-height: 56px;
                 padding: 8px 14px;
+                background: white;
+                border-bottom: 1px solid var(--border);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px;
-                background: white;
-                border-bottom: 1px solid var(--border);
               }
 
               header a {
+                text-decoration: none;
                 color: var(--green);
                 font-size: 15px;
                 font-weight: 600;
-                text-decoration: none;
                 white-space: nowrap;
               }
 
               #status {
-                font-size: 13px;
                 min-width: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+                font-size: 13px;
               }
 
               .controls {
@@ -160,8 +167,8 @@ jobs:
                 min-height: 40px;
                 min-width: 40px;
                 padding: 8px 12px;
-                border-radius: 6px;
                 border: 1px solid var(--border);
+                border-radius: 6px;
                 background: white;
                 color: var(--green);
                 font-size: 14px;
@@ -172,14 +179,14 @@ jobs:
 
               #fit {
                 background: var(--green);
-                color: white;
                 border-color: var(--green);
+                color: white;
               }
 
               #root {
                 flex: 1;
-                min-height: 0;
                 width: 100%;
+                min-height: 0;
                 position: relative;
                 touch-action: none;
               }
@@ -202,7 +209,7 @@ jobs:
                 display: none;
               }
 
-              #loading progress {
+              #progress {
                 width: min(300px, 80%);
                 height: 10px;
                 accent-color: var(--green);
@@ -223,10 +230,10 @@ jobs:
               #error {
                 position: fixed;
                 inset: 56px 0 0;
-                background: #fffafa;
-                z-index: 200;
                 padding: 30px;
+                background: #fffafa;
                 overflow: auto;
+                z-index: 200;
               }
 
               #error h2 {
@@ -286,7 +293,7 @@ jobs:
               </a>
 
               <span id="status">
-                Viewer V5
+                Viewer V6
               </span>
 
               <div class="controls">
@@ -317,7 +324,7 @@ jobs:
             <div id="loading">
 
               <div id="message">
-                Starting viewer V5...
+                Starting viewer V6...
               </div>
 
               <progress id="progress"></progress>
@@ -345,7 +352,8 @@ jobs:
               window.EXCALIDRAW_ASSET_PATH =
                 new URL("./", location.href).href;
 
-              window.viewerStartedAt = performance.now();
+              window.viewerStartedAt =
+                performance.now();
 
               window.viewerReady = false;
 
@@ -381,7 +389,7 @@ jobs:
                   "Stage: " + window.viewerStage
                   + "\n\n"
                   + String(error)
-                  + "\n\nViewer version: V5";
+                  + "\n\nViewer version: V6";
 
                 console.error(error);
 
@@ -434,7 +442,7 @@ jobs:
                   if (!window.viewerReady) {
 
                     window.showViewerError(
-                      "The viewer did not finish loading "
+                      "Viewer did not finish loading "
                       + "within 30 seconds."
                     );
 
@@ -461,7 +469,8 @@ jobs:
 
               document.getElementById(
                 "message"
-              ).textContent = "Loading viewer files...";
+              ).textContent =
+                "Loading viewer files...";
 
               window.viewerStage =
                 "Loading JavaScript viewer files";
@@ -474,10 +483,11 @@ jobs:
             ></script>
 
           </body>
+
           </html>
           HTML
 
-      - name: Create interactive viewer application
+      - name: Create interactive Excalidraw viewer
         run: |
           cd "$RUNNER_TEMP/viewer"
 
@@ -518,7 +528,7 @@ jobs:
 
             message.textContent = text;
 
-            console.log("[UPSC Viewer]", text);
+            console.log("[Viewer V6]", text);
 
           }
 
@@ -677,8 +687,7 @@ jobs:
             if (!blocks.length) {
 
               throw new Error(
-                "No supported drawing section found "
-                + "inside the Markdown file."
+                "No supported drawing block found."
               );
 
             }
@@ -730,7 +739,7 @@ jobs:
             if (!Array.isArray(scene.elements)) {
 
               throw new Error(
-                "Invalid Excalidraw drawing data."
+                "Invalid Excalidraw scene."
               );
 
             }
@@ -824,10 +833,8 @@ jobs:
               if (contentType.includes("text/html")) {
 
                 throw new Error(
-                  "GitHub returned an HTML page "
-                  + "instead of the Markdown note."
-                  + "\n"
-                  + url.href
+                  "GitHub returned HTML instead "
+                  + "of the Markdown note."
                 );
 
               }
@@ -873,11 +880,9 @@ jobs:
                   )
                 );
 
-                const receivedKB =
-                  Math.round(received / 1024);
-
                 showDetails(
-                  receivedKB + " KB downloaded"
+                  Math.round(received / 1024)
+                  + " KB downloaded"
                 );
 
                 if (
@@ -968,16 +973,16 @@ jobs:
 
             stage("Starting interactive viewer...");
 
-            const viewerPromise = loadExcalidraw();
+            const [
+              scene,
+              Excalidraw,
+            ] = await Promise.all([
 
-            const notePromise = downloadNote();
+              downloadNote(),
 
-            const scene = await notePromise;
+              loadExcalidraw(),
 
-            stage("Loading Excalidraw engine...");
-
-            const Excalidraw =
-              await viewerPromise;
+            ]);
 
             stage("Rendering handwriting...");
 
@@ -988,7 +993,7 @@ jobs:
             if (!elements.length) {
 
               throw new Error(
-                "The drawing contains no visible elements."
+                "Drawing contains no visible elements."
               );
 
             }
@@ -1081,6 +1086,7 @@ jobs:
               </ViewerBoundary>
 
             );
+
 
             function checkCanvas() {
 
@@ -1225,7 +1231,7 @@ jobs:
 
           test -d dist/viewer-assets
 
-      - name: Copy viewer into final Quartz output
+      - name: Copy viewer into Quartz output
         env:
           PUBLIC_DIR: ${{ steps.quartz.outputs.output }}
         run: |
@@ -1254,7 +1260,7 @@ jobs:
 
           test -s "$DEST/view.html"
 
-          echo "Viewer installed successfully."
+          echo "Viewer successfully installed."
 
           echo "Published handwritten notes:"
 
@@ -1263,17 +1269,19 @@ jobs:
             -name "*.excalidraw.md" \
             | wc -l
 
-          echo "Viewer assets:"
+          echo "Viewer asset size:"
 
           du -sh "$DEST/viewer-assets"
 
-      - name: Install Chromium for viewer testing
+      - name: Install Chromium on Ubuntu 24.04
         run: |
           cd "$RUNNER_TEMP/viewer"
 
+          npx playwright --version
+
           npx playwright install --with-deps chromium
 
-      - name: Test interactive viewer before deployment
+      - name: Test interactive viewer
         env:
           PUBLIC_DIR: ${{ steps.quartz.outputs.output }}
         run: |
@@ -1303,6 +1311,11 @@ jobs:
             .filter(name =>
               /^[a-f0-9]{24}\.excalidraw\.md$/.test(name)
             );
+
+          console.log(
+            "Number of handwritten drawings:",
+            notes.length
+          );
 
           if (!notes.length) {
 
@@ -1334,6 +1347,10 @@ jobs:
 
             ".svg": "image/svg+xml",
 
+            ".png": "image/png",
+
+            ".webp": "image/webp",
+
           };
 
 
@@ -1345,7 +1362,7 @@ jobs:
                 "http://127.0.0.1"
               );
 
-              const prefix = "/upsc-journal/";
+              const prefix = "/UPSC-Journal/";
 
               if (!url.pathname.startsWith(prefix)) {
 
@@ -1388,6 +1405,11 @@ jobs:
                   || "application/octet-stream"
               );
 
+              response.setHeader(
+                "Content-Length",
+                fs.statSync(filename).size
+              );
+
               fs.createReadStream(filename)
                 .pipe(response);
 
@@ -1421,6 +1443,22 @@ jobs:
 
             });
 
+            page.on("console", message => {
+
+              if (
+                message.type() === "error" ||
+                message.text().startsWith("[Viewer V6]")
+              ) {
+
+                console.log(
+                  "Browser:",
+                  message.text()
+                );
+
+              }
+
+            });
+
             page.on("pageerror", error => {
 
               console.error(
@@ -1444,10 +1482,18 @@ jobs:
 
             });
 
+            const viewerURL =
+              `http://127.0.0.1:${port}/UPSC-Journal/static/view.html?id=${id}`;
+
+            console.log(
+              "Testing interactive viewer..."
+            );
+
             await page.goto(
-              `http://127.0.0.1:${port}/upsc-journal/static/view.html?id=${id}`,
+              viewerURL,
               {
                 waitUntil: "domcontentloaded",
+                timeout: 30000,
               }
             );
 
@@ -1484,7 +1530,7 @@ jobs:
               })
             );
 
-            console.log("Viewer test:", result);
+            console.log("Viewer test result:", result);
 
             if (!result.ready || !result.canvases) {
 
@@ -1496,7 +1542,7 @@ jobs:
             }
 
             console.log(
-              "Interactive viewer browser test passed."
+              "Interactive viewer test PASSED."
             );
 
           } finally {
@@ -1520,7 +1566,7 @@ jobs:
 
     needs: build
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     environment:
       name: github-pages
