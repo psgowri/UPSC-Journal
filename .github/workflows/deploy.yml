@@ -1,8 +1,10 @@
-name: Publish UPSC Journal
+name: UPSC Interactive Study Journal
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+
     paths:
       - "content/**"
       - "quartz/**"
@@ -20,16 +22,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+
   build:
+
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout notes
+
+      - name: Checkout UPSC journal
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Prepare website
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Prepare website folders
         run: |
           mkdir -p content
           mkdir -p quartz/static
@@ -38,139 +48,513 @@ jobs:
             echo "# My UPSC Journey" > content/index.md
           fi
 
-      - name: Create handwriting viewer
+      - name: Install interactive Excalidraw viewer
         run: |
-          cat > quartz/static/view.html <<'HTML'
+          mkdir -p "$RUNNER_TEMP/viewer"
+          cd "$RUNNER_TEMP/viewer"
+
+          npm init -y
+
+          npm install \
+            react@18.3.1 \
+            react-dom@18.3.1 \
+            @excalidraw/excalidraw@0.18.0 \
+            vite@6.4.1
+
+      - name: Create viewer HTML
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+
+          cat > index.html <<'HTML'
           <!DOCTYPE html>
           <html lang="en">
-          <head>
-          <meta charset="UTF-8">
-          <meta name="viewport"
-                content="width=device-width,initial-scale=1">
-          <title>Handwritten Notes</title>
 
-          <style>
-            body {
-              margin: 0;
-              background: #f4f6f8;
-              color: #243632;
-              font-family: sans-serif;
-            }
-            header {
-              background: white;
-              padding: 16px;
-              position: sticky;
-              top: 0;
-              border-bottom: 1px solid #ddd;
-              display: flex;
-              gap: 12px;
-              align-items: center;
-              flex-wrap: wrap;
-            }
-            button, a {
-              padding: 10px 15px;
-              background: #176b57;
-              color: white;
-              border: 0;
-              border-radius: 6px;
-              text-decoration: none;
-              cursor: pointer;
-            }
-            main {
-              overflow: auto;
-              padding: 12px;
-            }
-            canvas {
-              display: block;
-              margin: auto;
-              background: white;
-              width: 100%;
-            }
-          </style>
+          <head>
+
+            <meta charset="UTF-8">
+
+            <meta
+              name="viewport"
+              content="width=device-width, initial-scale=1"
+            >
+
+            <title>UPSC Handwritten Notes</title>
+
+            <style>
+
+              :root {
+                --green: #176b57;
+                --text: #203b34;
+                --border: #dde5df;
+                --background: #fafbf9;
+              }
+
+              * {
+                box-sizing: border-box;
+              }
+
+              html,
+              body {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+              }
+
+              body {
+                display: flex;
+                flex-direction: column;
+                background: var(--background);
+                color: var(--text);
+                font-family: sans-serif;
+              }
+
+              header {
+                min-height: 56px;
+                padding: 10px 16px;
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                border-bottom: 1px solid var(--border);
+              }
+
+              header a {
+                color: var(--green);
+                font-weight: 600;
+                text-decoration: none;
+              }
+
+              header a:hover {
+                text-decoration: underline;
+              }
+
+              #status {
+                font-size: 13px;
+                min-width: 0;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+              }
+
+              .controls {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              }
+
+              .viewer-button {
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                background: white;
+                color: var(--green);
+                padding: 9px 13px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                min-height: 40px;
+              }
+
+              .viewer-button:hover {
+                background: #edf6f2;
+              }
+
+              #fit {
+                background: var(--green);
+                color: white;
+                border-color: var(--green);
+              }
+
+              #root {
+                flex: 1;
+                width: 100%;
+                min-height: 0;
+                position: relative;
+                touch-action: none;
+              }
+
+              #error {
+                padding: 16px;
+                color: #a32b2b;
+                background: #fff0f0;
+              }
+
+              #error:empty {
+                display: none;
+              }
+
+              @media (max-width: 600px) {
+
+                header {
+                  padding: 8px;
+                  gap: 6px;
+                }
+
+                header a {
+                  font-size: 13px;
+                }
+
+                #status {
+                  font-size: 11px;
+                }
+
+                .viewer-button {
+                  padding: 8px;
+                  font-size: 12px;
+                }
+
+              }
+
+            </style>
+
           </head>
 
           <body>
-          <header>
-            <a href="../">Journal</a>
-            <button id="out" aria-label="Zoom out">−</button>
-            <button id="fit">Fit</button>
-            <button id="in" aria-label="Zoom in">+</button>
-            <span id="status">Loading handwriting...</span>
-          </header>
 
-          <main id="paper"></main>
+            <header>
 
-          <script type="module">
+              <a href="../" id="back">
+                &#8592; Journal
+              </a>
+
+              <span id="status">
+                Loading drawing...
+              </span>
+
+              <div class="controls">
+
+                <button
+                  class="viewer-button"
+                  id="fit"
+                  title="Fit entire drawing"
+                >
+                  Fit drawing
+                </button>
+
+                <button
+                  class="viewer-button"
+                  id="fullscreen"
+                  title="Toggle fullscreen"
+                  aria-label="Toggle fullscreen"
+                >
+                  &#x26F6;
+                </button>
+
+              </div>
+
+            </header>
+
+            <div id="error"></div>
+
+            <div id="root"></div>
+
+            <script>
+              window.EXCALIDRAW_ASSET_PATH =
+                new URL("./", location.href).href;
+            </script>
+
+            <script type="module" src="/main.jsx"></script>
+
+          </body>
+
+          </html>
+          HTML
+
+      - name: Create interactive Excalidraw application
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+
+          cat > main.jsx <<'JS'
+          import React from "react";
+
+          import {
+            createRoot
+          } from "react-dom/client";
+
+          import {
+            Excalidraw
+          } from "@excalidraw/excalidraw";
+
+          import "@excalidraw/excalidraw/index.css";
+
+
           const status = document.getElementById("status");
-          const paper = document.getElementById("paper");
+
+          const errorBox = document.getElementById("error");
+
+          const root = document.getElementById("root");
+
+          let drawingAPI = null;
+
+
+          function fitDrawing() {
+
+            if (!drawingAPI) return;
+
+            const elements =
+              drawingAPI.getSceneElements();
+
+            if (!elements.length) return;
+
+            drawingAPI.scrollToContent(
+              elements,
+              {
+                fitToContent: true,
+                animate: true,
+              }
+            );
+
+          }
+
+
+          document.getElementById("fit").onclick =
+            fitDrawing;
+
+
+          document.getElementById("fullscreen").onclick =
+            async () => {
+
+              try {
+
+                if (document.fullscreenElement) {
+
+                  await document.exitFullscreen();
+
+                } else {
+
+                  await document.documentElement
+                    .requestFullscreen();
+
+                }
+
+              } catch {
+
+                status.textContent =
+                  "Fullscreen unavailable";
+
+              }
+
+            };
+
+
+          document.getElementById("back").onclick =
+            event => {
+
+              if (
+                document.referrer &&
+                new URL(document.referrer).origin
+                  === location.origin
+              ) {
+
+                event.preventDefault();
+
+                history.back();
+
+              }
+
+            };
+
 
           async function loadDrawing() {
-            const id = new URLSearchParams(location.search).get("id");
+
+            const params =
+              new URLSearchParams(location.search);
+
+            const id = params.get("id");
 
             if (!/^[a-f0-9]{24}$/.test(id || "")) {
-              throw Error("Invalid note ID");
+
+              throw new Error("Invalid drawing ID");
+
             }
 
+            const file =
+              "./" + id + ".excalidraw.md";
+
             const response = await fetch(
-              "./" + id + ".excalidraw.md"
+              file,
+              {
+                cache: "no-cache",
+              }
             );
 
             if (!response.ok) {
-              throw Error("Note not found");
+
+              throw new Error(
+                "Unable to load drawing: "
+                + response.status
+              );
+
             }
 
             const markdown = await response.text();
-            const match = markdown.match(
-              /```json\s+([\s\S]*?)```/
-            );
 
-            if (!match) {
-              throw Error("Drawing data missing");
+            const blocks = [
+              ...markdown.matchAll(
+                /^```json[ \t]*\r?\n([\s\S]*?)^```/gm
+              )
+            ];
+
+            if (!blocks.length) {
+
+              throw new Error(
+                "Drawing data missing. "
+                + "Run the updated publisher."
+              );
+
             }
 
-            const scene = JSON.parse(match[1]);
+            const block = blocks[blocks.length - 1];
 
-            const { exportToCanvas } = await import(
-              "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle"
+            const scene = JSON.parse(block[1]);
+
+            if (!Array.isArray(scene.elements)) {
+
+              throw new Error(
+                "Invalid Excalidraw scene."
+              );
+
+            }
+
+            const elements = scene.elements.filter(
+              element => !element.isDeleted
             );
 
-            const canvas = await exportToCanvas({
-              elements: scene.elements,
-              files: {},
+            if (!elements.length) {
+
+              throw new Error(
+                "This drawing is empty."
+              );
+
+            }
+
+            const initialData = {
+
+              elements,
+
+              files: scene.files || {},
+
               appState: {
-                exportBackground: true,
-                viewBackgroundColor: "#ffffff"
+
+                viewBackgroundColor:
+                  scene.appState?.viewBackgroundColor
+                  || "#ffffff",
+
               },
-              maxWidthOrHeight: 8000
-            });
 
-            paper.appendChild(canvas);
-            status.textContent = "Handwritten note";
+              scrollToContent: true,
 
-            let zoom = 100;
+            };
 
-            function resize(value) {
-              zoom = Math.max(25, Math.min(500, value));
-              canvas.style.width = zoom + "%";
-            }
 
-            document.getElementById("in").onclick =
-              () => resize(zoom + 25);
+            createRoot(root).render(
 
-            document.getElementById("out").onclick =
-              () => resize(zoom - 25);
+              <Excalidraw
 
-            document.getElementById("fit").onclick =
-              () => resize(100);
+                initialData={initialData}
+
+                excalidrawAPI={api => {
+
+                  drawingAPI = api;
+
+                }}
+
+                viewModeEnabled={true}
+
+                zenModeEnabled={true}
+
+                handleKeyboardGlobally={false}
+
+                detectScroll={true}
+
+                isCollaborating={false}
+
+                UIOptions={{
+
+                  canvasActions: {
+
+                    changeViewBackgroundColor: false,
+
+                    clearCanvas: false,
+
+                    export: false,
+
+                    loadScene: false,
+
+                    saveAsImage: false,
+
+                    saveToActiveFile: false,
+
+                    toggleTheme: false,
+
+                  },
+
+                }}
+
+                onLinkOpen={(element, event) => {
+
+                  const link = element.link || "";
+
+                  if (!/^https?:\/\//i.test(link)) {
+
+                    event.preventDefault();
+
+                    status.textContent =
+                      "Internal link: " + link;
+
+                  }
+
+                }}
+
+              />
+
+            );
+
+            status.textContent = "Read-only";
+
           }
 
+
           loadDrawing().catch(error => {
-            status.textContent = error.message;
+
+            status.textContent = "Unable to load";
+
+            errorBox.textContent = error.message;
+
+            console.error(error);
+
           });
-          </script>
-          </body>
-          </html>
-          HTML
+
+          JS
+
+      - name: Build interactive viewer
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+
+          npx vite build --base=./
+
+          cp dist/index.html \
+            "$GITHUB_WORKSPACE/quartz/static/view.html"
+
+          cp -r dist/assets \
+            "$GITHUB_WORKSPACE/quartz/static/"
+
+          FONT_DIR="node_modules/@excalidraw/excalidraw/dist/prod/fonts"
+
+          if [ -d "$FONT_DIR" ]; then
+
+            cp -r "$FONT_DIR" \
+              "$GITHUB_WORKSPACE/quartz/static/"
+
+          fi
+
+      - name: Verify viewer output
+        run: |
+          test -s quartz/static/view.html
+          test -d quartz/static/assets
+
+          echo "Interactive viewer successfully built."
 
       - name: Build Quartz website
         uses: quartz-community/action@v1
@@ -180,6 +564,7 @@ jobs:
               pageTitle: "My UPSC Journey"
 
   deploy:
+
     needs: build
 
     runs-on: ubuntu-latest
@@ -189,6 +574,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy website
+
+      - name: Deploy UPSC website
         id: deployment
         uses: actions/deploy-pages@v5
+
+
+
