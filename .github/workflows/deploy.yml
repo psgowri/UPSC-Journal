@@ -1,9 +1,10 @@
-name: UPSC Fast Interactive Journal
+name: UPSC Fast Interactive Journal V5
 
 on:
   push:
     branches:
       - main
+
     paths:
       - "content/**"
       - "quartz/**"
@@ -38,7 +39,7 @@ jobs:
         with:
           node-version: 24
 
-      - name: Prepare website
+      - name: Prepare content
         run: |
           mkdir -p content
           mkdir -p quartz/static
@@ -46,6 +47,16 @@ jobs:
           if [ ! -f content/index.md ]; then
             echo "# My UPSC Journey" > content/index.md
           fi
+
+      - name: Build Quartz website
+        id: quartz
+        uses: quartz-community/action@v1
+        with:
+          upload-pages-artifact: false
+          configuration: |
+            configuration:
+              pageTitle: "My UPSC Journey"
+              enableSPA: false
 
       - name: Install viewer dependencies
         run: |
@@ -55,15 +66,16 @@ jobs:
 
           npm init -y
 
-          npm install \
+          npm install --no-audit --no-fund \
             react@18.3.1 \
             react-dom@18.3.1 \
             @excalidraw/excalidraw@0.18.0 \
             lz-string@1.5.0 \
             fflate@0.8.2 \
-            vite@6.4.1
+            vite@6.4.1 \
+            playwright@1.56.1
 
-      - name: Create fast viewer HTML
+      - name: Create viewer HTML
         run: |
           cd "$RUNNER_TEMP/viewer"
 
@@ -88,13 +100,15 @@ jobs:
                 --green: #176b57;
                 --text: #203b34;
                 --border: #dfe7e4;
+                --background: #f8faf9;
               }
 
               * {
                 box-sizing: border-box;
               }
 
-              html, body {
+              html,
+              body {
                 width: 100%;
                 height: 100%;
                 margin: 0;
@@ -104,26 +118,27 @@ jobs:
               body {
                 display: flex;
                 flex-direction: column;
-                background: #fafbf9;
                 color: var(--text);
+                background: var(--background);
                 font-family: sans-serif;
               }
 
               header {
-                min-height: 54px;
-                background: white;
-                border-bottom: 1px solid var(--border);
+                min-height: 56px;
+                padding: 8px 14px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding: 8px 14px;
                 gap: 10px;
+                background: white;
+                border-bottom: 1px solid var(--border);
               }
 
               header a {
-                text-decoration: none;
                 color: var(--green);
+                font-size: 15px;
                 font-weight: 600;
+                text-decoration: none;
                 white-space: nowrap;
               }
 
@@ -142,12 +157,14 @@ jobs:
               }
 
               .viewer-button {
+                min-height: 40px;
+                min-width: 40px;
+                padding: 8px 12px;
+                border-radius: 6px;
+                border: 1px solid var(--border);
                 background: white;
                 color: var(--green);
-                border: 1px solid var(--border);
-                border-radius: 6px;
-                padding: 9px 13px;
-                min-height: 40px;
+                font-size: 14px;
                 font-weight: 600;
                 cursor: pointer;
                 white-space: nowrap;
@@ -161,52 +178,77 @@ jobs:
 
               #root {
                 flex: 1;
-                width: 100%;
                 min-height: 0;
-                touch-action: none;
+                width: 100%;
                 position: relative;
+                touch-action: none;
               }
 
               #loading {
                 position: fixed;
-                inset: 54px 0 0;
-                background: #fafbf9;
+                inset: 56px 0 0;
+                background: var(--background);
+                z-index: 100;
                 display: flex;
                 flex-direction: column;
-                align-items: center;
                 justify-content: center;
-                gap: 12px;
-                z-index: 100;
+                align-items: center;
+                gap: 16px;
+                padding: 24px;
               }
 
-              #loading[hidden] {
+              #loading[hidden],
+              #error[hidden] {
                 display: none;
               }
 
               #loading progress {
-                width: min(280px, 75%);
-                height: 8px;
+                width: min(300px, 80%);
+                height: 10px;
                 accent-color: var(--green);
               }
 
               #message {
-                font-size: 15px;
+                font-size: 16px;
                 font-weight: 600;
+                text-align: center;
               }
 
-              #size {
-                color: #58736a;
+              #details {
                 font-size: 13px;
+                color: #57736a;
+                text-align: center;
               }
 
               #error {
-                color: #a32b2b;
-                padding: 16px;
-                overflow-wrap: anywhere;
+                position: fixed;
+                inset: 56px 0 0;
+                background: #fffafa;
+                z-index: 200;
+                padding: 30px;
+                overflow: auto;
               }
 
-              #error:empty {
-                display: none;
+              #error h2 {
+                color: #a62d2d;
+                font-size: 20px;
+              }
+
+              #errorText {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                font-size: 14px;
+                line-height: 1.6;
+                color: #653636;
+              }
+
+              #retry {
+                padding: 12px 20px;
+                border: none;
+                border-radius: 6px;
+                background: var(--green);
+                color: white;
+                cursor: pointer;
               }
 
               @media (max-width: 600px) {
@@ -244,7 +286,7 @@ jobs:
               </a>
 
               <span id="status">
-                Opening note
+                Viewer V5
               </span>
 
               <div class="controls">
@@ -252,7 +294,7 @@ jobs:
                 <button
                   class="viewer-button"
                   id="fit"
-                  title="Fit drawing"
+                  title="Fit entire drawing"
                 >
                   Fit drawing
                 </button>
@@ -260,8 +302,8 @@ jobs:
                 <button
                   class="viewer-button"
                   id="fullscreen"
-                  title="Fullscreen"
-                  aria-label="Fullscreen"
+                  title="Toggle fullscreen"
+                  aria-label="Toggle fullscreen"
                 >
                   &#x26F6;
                 </button>
@@ -270,25 +312,160 @@ jobs:
 
             </header>
 
-            <div id="error"></div>
-
             <div id="root"></div>
 
             <div id="loading">
 
               <div id="message">
-                Opening handwritten note...
+                Starting viewer V5...
               </div>
 
               <progress id="progress"></progress>
 
-              <div id="size"></div>
+              <div id="details">
+                Initialising...
+              </div>
+
+            </div>
+
+            <div id="error" hidden>
+
+              <h2>Unable to open handwritten note</h2>
+
+              <pre id="errorText"></pre>
+
+              <button id="retry">
+                Retry
+              </button>
 
             </div>
 
             <script>
+
               window.EXCALIDRAW_ASSET_PATH =
                 new URL("./", location.href).href;
+
+              window.viewerStartedAt = performance.now();
+
+              window.viewerReady = false;
+
+              window.viewerFailed = false;
+
+              window.viewerStage = "Starting viewer";
+
+              window.showViewerError = function(error) {
+
+                if (window.viewerReady) return;
+
+                if (window.viewerFailed) return;
+
+                window.viewerFailed = true;
+
+                clearTimeout(window.viewerTimeout);
+
+                document.getElementById(
+                  "loading"
+                ).hidden = true;
+
+                document.getElementById(
+                  "error"
+                ).hidden = false;
+
+                document.getElementById(
+                  "status"
+                ).textContent = "Loading failed";
+
+                document.getElementById(
+                  "errorText"
+                ).textContent =
+                  "Stage: " + window.viewerStage
+                  + "\n\n"
+                  + String(error)
+                  + "\n\nViewer version: V5";
+
+                console.error(error);
+
+              };
+
+              window.addEventListener(
+                "error",
+                function(event) {
+
+                  if (
+                    event.target &&
+                    event.target.tagName === "SCRIPT"
+                  ) {
+
+                    window.showViewerError(
+                      "JavaScript file failed to load: "
+                      + event.target.src
+                    );
+
+                    return;
+
+                  }
+
+                  if (event.message) {
+
+                    window.showViewerError(
+                      event.message
+                    );
+
+                  }
+
+                },
+                true
+              );
+
+              window.addEventListener(
+                "unhandledrejection",
+                function(event) {
+
+                  window.showViewerError(
+                    event.reason
+                  );
+
+                }
+              );
+
+              window.viewerTimeout = setTimeout(
+                function() {
+
+                  if (!window.viewerReady) {
+
+                    window.showViewerError(
+                      "The viewer did not finish loading "
+                      + "within 30 seconds."
+                    );
+
+                  }
+
+                },
+                30000
+              );
+
+              document.getElementById(
+                "retry"
+              ).onclick = function() {
+
+                const url = new URL(location.href);
+
+                url.searchParams.set(
+                  "retry",
+                  Date.now()
+                );
+
+                location.replace(url.href);
+
+              };
+
+              document.getElementById(
+                "message"
+              ).textContent = "Loading viewer files...";
+
+              window.viewerStage =
+                "Loading JavaScript viewer files";
+
             </script>
 
             <script
@@ -297,21 +474,30 @@ jobs:
             ></script>
 
           </body>
-
           </html>
           HTML
 
-      - name: Create compressed Markdown viewer
+      - name: Create interactive viewer application
         run: |
           cd "$RUNNER_TEMP/viewer"
 
           cat > main.jsx <<'JS'
+
           import React from "react";
 
           import {
             createRoot
           } from "react-dom/client";
 
+          import LZString from "lz-string";
+
+          import {
+            gunzipSync,
+            strFromU8
+          } from "fflate";
+
+
+          const root = document.getElementById("root");
 
           const status = document.getElementById("status");
 
@@ -319,22 +505,27 @@ jobs:
 
           const message = document.getElementById("message");
 
-          const size = document.getElementById("size");
+          const details = document.getElementById("details");
 
           const progress = document.getElementById("progress");
-
-          const errorBox = document.getElementById("error");
-
-          const root = document.getElementById("root");
-
-          const started = performance.now();
 
           let drawingAPI = null;
 
 
-          function setMessage(text) {
+          function stage(text) {
+
+            window.viewerStage = text;
 
             message.textContent = text;
+
+            console.log("[UPSC Viewer]", text);
+
+          }
+
+
+          function showDetails(text) {
+
+            details.textContent = text;
 
           }
 
@@ -348,72 +539,77 @@ jobs:
 
             if (!elements.length) return;
 
-            drawingAPI.scrollToContent(elements, {
-
-              fitToContent: true,
-
-              animate: true,
-
-            });
+            drawingAPI.scrollToContent(
+              elements,
+              {
+                fitToContent: true,
+                animate: false,
+              }
+            );
 
           }
 
 
-          document.getElementById("fit").onclick =
-            fitDrawing;
+          document.getElementById(
+            "fit"
+          ).onclick = fitDrawing;
 
 
-          document.getElementById("fullscreen").onclick =
-            async () => {
+          document.getElementById(
+            "fullscreen"
+          ).onclick = async () => {
 
-              try {
+            try {
 
-                if (document.fullscreenElement) {
+              if (document.fullscreenElement) {
 
-                  await document.exitFullscreen();
+                await document.exitFullscreen();
 
-                } else {
+              } else {
 
-                  await document.documentElement
-                    .requestFullscreen();
-
-                }
-
-              } catch {
-
-                status.textContent =
-                  "Fullscreen unavailable";
+                await document.documentElement
+                  .requestFullscreen();
 
               }
 
-            };
+            } catch {
+
+              status.textContent =
+                "Fullscreen unavailable";
+
+            }
+
+          };
 
 
-          document.getElementById("back").onclick =
-            event => {
+          document.getElementById(
+            "back"
+          ).onclick = event => {
 
-              if (
-                document.referrer &&
-                new URL(document.referrer).origin
-                  === location.origin
-              ) {
+            if (
+              document.referrer &&
+              new URL(document.referrer).origin
+                === location.origin
+            ) {
 
-                event.preventDefault();
+              event.preventDefault();
 
-                history.back();
+              history.back();
 
-              }
+            }
 
-            };
+          };
 
 
-          async function decompressGzip(base64Text) {
+          function decodeBase64(text) {
 
             const binary = atob(
-              base64Text.replace(/\s/g, "")
+              text.replace(/\s/g, "")
             );
 
-            const bytes = new Uint8Array(binary.length);
+            const bytes = new Uint8Array(
+              binary.length
+            );
 
             for (
               let index = 0;
@@ -421,34 +617,56 @@ jobs:
               index++
             ) {
 
-              bytes[index] = binary.charCodeAt(index);
+              bytes[index] =
+                binary.charCodeAt(index);
 
             }
+
+            return bytes;
+
+          }
+
+
+          async function decompressGzip(text) {
+
+            const bytes = decodeBase64(text);
 
             if ("DecompressionStream" in window) {
 
-              const stream =
-                new Blob([bytes])
-                  .stream()
-                  .pipeThrough(
-                    new DecompressionStream("gzip")
-                  );
+              try {
 
-              return await new Response(stream).text();
+                const stream =
+                  new Blob([bytes])
+                    .stream()
+                    .pipeThrough(
+                      new DecompressionStream("gzip")
+                    );
+
+                return await new Response(
+                  stream
+                ).text();
+
+              } catch (error) {
+
+                console.warn(
+                  "Using fallback decompression",
+                  error
+                );
+
+              }
 
             }
 
-            const {
-              gunzipSync,
-              strFromU8,
-            } = await import("fflate");
-
-            return strFromU8(gunzipSync(bytes));
+            return strFromU8(
+              gunzipSync(bytes)
+            );
 
           }
 
 
           async function decodeMarkdown(markdown) {
+
+            stage("Reading Markdown...");
 
             const blocks = [
               ...markdown.matchAll(
@@ -459,7 +677,8 @@ jobs:
             if (!blocks.length) {
 
               throw new Error(
-                "No Excalidraw drawing data found."
+                "No supported drawing section found "
+                + "inside the Markdown file."
               );
 
             }
@@ -474,23 +693,23 @@ jobs:
 
             if (format === "gzip-json") {
 
-              setMessage("Decompressing note...");
+              stage("Decompressing handwritten note...");
 
               json = await decompressGzip(data);
 
-            } else if (format === "compressed-json") {
+            } else if (
+              format === "compressed-json"
+            ) {
 
-              setMessage("Reading Excalidraw note...");
-
-              const {
-                default: LZString
-              } = await import("lz-string");
+              stage("Decompressing Excalidraw note...");
 
               json = LZString.decompressFromBase64(
                 data.replace(/\s/g, "")
               );
 
             } else {
+
+              stage("Reading uncompressed drawing...");
 
               json = data;
 
@@ -499,12 +718,24 @@ jobs:
             if (!json) {
 
               throw new Error(
-                "Unable to decompress drawing."
+                "Drawing decompression returned no data."
               );
 
             }
 
-            return JSON.parse(json);
+            stage("Processing drawing elements...");
+
+            const scene = JSON.parse(json);
+
+            if (!Array.isArray(scene.elements)) {
+
+              throw new Error(
+                "Invalid Excalidraw drawing data."
+              );
+
+            }
+
+            return scene;
 
           }
 
@@ -518,145 +749,237 @@ jobs:
 
             const version = params.get("v");
 
+            const retry = params.has("retry");
+
             if (!/^[a-f0-9]{24}$/.test(id || "")) {
 
-              throw new Error("Invalid note ID.");
+              throw new Error(
+                "Invalid or missing note ID."
+              );
 
             }
+
+            const url = new URL(
+              "./" + id + ".excalidraw.md",
+              location.href
+            );
 
             const validVersion =
               /^[a-f0-9]{16}$/.test(version || "");
 
-            let file = "./" + id + ".excalidraw.md";
-
             if (validVersion) {
 
-              file += "?v=" + version;
-
-            }
-
-            setMessage("Downloading note...");
-
-            const response = await fetch(file, {
-
-              cache: validVersion
-                ? "force-cache"
-                : "no-cache",
-
-            });
-
-            if (!response.ok) {
-
-              throw new Error(
-                "Note unavailable: " + response.status
+              url.searchParams.set(
+                "v",
+                version
               );
 
             }
 
-            const total = Number(
-              response.headers.get("Content-Length")
+            stage("Downloading handwritten note...");
+
+            showDetails("Connecting to GitHub Pages");
+
+            const controller =
+              new AbortController();
+
+            const timer = setTimeout(
+              () => controller.abort(),
+              20000
             );
 
-            if (!response.body) {
+            try {
 
-              return decodeMarkdown(
-                await response.text()
+              const response = await fetch(
+                url.href,
+                {
+
+                  cache: retry
+                    ? "reload"
+                    : validVersion
+                      ? "force-cache"
+                      : "no-cache",
+
+                  signal: controller.signal,
+
+                }
               );
 
-            }
+              if (!response.ok) {
 
-            const reader = response.body.getReader();
-
-            const decoder = new TextDecoder();
-
-            const chunks = [];
-
-            let received = 0;
-
-            while (true) {
-
-              const {
-                done,
-                value,
-              } = await reader.read();
-
-              if (done) break;
-
-              received += value.byteLength;
-
-              chunks.push(
-                decoder.decode(value, {
-                  stream: true,
-                })
-              );
-
-              const kb = Math.round(received / 1024);
-
-              size.textContent = kb + " KB received";
-
-              if (
-                total > 0 &&
-                !response.headers.get("Content-Encoding")
-              ) {
-
-                progress.max = total;
-
-                progress.value = received;
+                throw new Error(
+                  "Note download failed. HTTP "
+                  + response.status
+                  + "\n"
+                  + url.href
+                );
 
               }
 
+              const contentType =
+                response.headers.get(
+                  "Content-Type"
+                ) || "";
+
+              if (contentType.includes("text/html")) {
+
+                throw new Error(
+                  "GitHub returned an HTML page "
+                  + "instead of the Markdown note."
+                  + "\n"
+                  + url.href
+                );
+
+              }
+
+              const total = Number(
+                response.headers.get(
+                  "Content-Length"
+                )
+              );
+
+              if (!response.body) {
+
+                return await decodeMarkdown(
+                  await response.text()
+                );
+
+              }
+
+              const reader =
+                response.body.getReader();
+
+              const decoder = new TextDecoder();
+
+              const chunks = [];
+
+              let received = 0;
+
+              while (true) {
+
+                const {
+                  done,
+                  value
+                } = await reader.read();
+
+                if (done) break;
+
+                received += value.byteLength;
+
+                chunks.push(
+                  decoder.decode(
+                    value,
+                    { stream: true }
+                  )
+                );
+
+                const receivedKB =
+                  Math.round(received / 1024);
+
+                showDetails(
+                  receivedKB + " KB downloaded"
+                );
+
+                if (
+                  total > 0 &&
+                  !response.headers.get(
+                    "Content-Encoding"
+                  )
+                ) {
+
+                  progress.max = total;
+
+                  progress.value = received;
+
+                }
+
+              }
+
+              chunks.push(decoder.decode());
+
+              progress.removeAttribute("value");
+
+              return await decodeMarkdown(
+                chunks.join("")
+              );
+
+            } finally {
+
+              clearTimeout(timer);
+
             }
-
-            chunks.push(decoder.decode());
-
-            progress.removeAttribute("value");
-
-            return decodeMarkdown(
-              chunks.join("")
-            );
 
           }
 
 
-          async function loadViewer() {
+          async function loadExcalidraw() {
 
-            const [
-              library,
-            ] = await Promise.all([
+            const library = await import(
+              "./viewer.jsx"
+            );
 
-              import("@excalidraw/excalidraw"),
+            return library.default;
 
-              import("@excalidraw/excalidraw/index.css"),
+          }
 
-            ]);
 
-            return library.Excalidraw;
+          class ViewerBoundary extends React.Component {
+
+            constructor(props) {
+
+              super(props);
+
+              this.state = {
+                failed: false
+              };
+
+            }
+
+            static getDerivedStateFromError() {
+
+              return {
+                failed: true
+              };
+
+            }
+
+            componentDidCatch(error) {
+
+              window.viewerReady = false;
+
+              window.showViewerError(
+                error.message || String(error)
+              );
+
+            }
+
+            render() {
+
+              return this.state.failed
+                ? null
+                : this.props.children;
+
+            }
 
           }
 
 
           async function openNote() {
 
-            const [
-              scene,
-              Excalidraw,
-            ] = await Promise.all([
+            stage("Starting interactive viewer...");
 
-              downloadNote(),
+            const viewerPromise = loadExcalidraw();
 
-              loadViewer(),
+            const notePromise = downloadNote();
 
-            ]);
+            const scene = await notePromise;
 
-            setMessage("Rendering handwriting...");
+            stage("Loading Excalidraw engine...");
 
-            if (!Array.isArray(scene.elements)) {
+            const Excalidraw =
+              await viewerPromise;
 
-              throw new Error(
-                "Invalid Excalidraw scene."
-              );
-
-            }
+            stage("Rendering handwriting...");
 
             const elements = scene.elements.filter(
               element => !element.isDeleted
@@ -664,9 +987,15 @@ jobs:
 
             if (!elements.length) {
 
-              throw new Error("This note is empty.");
+              throw new Error(
+                "The drawing contains no visible elements."
+              );
 
             }
+
+            showDetails(
+              elements.length + " drawing elements"
+            );
 
             const initialData = {
 
@@ -686,140 +1015,506 @@ jobs:
 
             };
 
-
             createRoot(root).render(
 
-              <Excalidraw
+              <ViewerBoundary>
 
-                initialData={initialData}
+                <Excalidraw
 
-                excalidrawAPI={api => {
+                  initialData={initialData}
 
-                  drawingAPI = api;
+                  excalidrawAPI={api => {
+
+                    drawingAPI = api;
+
+                  }}
+
+                  viewModeEnabled={true}
+
+                  zenModeEnabled={true}
+
+                  handleKeyboardGlobally={false}
+
+                  detectScroll={true}
+
+                  isCollaborating={false}
+
+                  UIOptions={{
+
+                    canvasActions: {
+
+                      changeViewBackgroundColor: false,
+
+                      clearCanvas: false,
+
+                      export: false,
+
+                      loadScene: false,
+
+                      saveAsImage: false,
+
+                      saveToActiveFile: false,
+
+                      toggleTheme: false,
+
+                    },
+
+                  }}
+
+                  onLinkOpen={(element, event) => {
+
+                    const link = element.link || "";
+
+                    if (!/^https?:\/\//i.test(link)) {
+
+                      event.preventDefault();
+
+                      status.textContent =
+                        "Internal link: " + link;
+
+                    }
+
+                  }}
+
+                />
+
+              </ViewerBoundary>
+
+            );
+
+            function checkCanvas() {
+
+              if (window.viewerFailed) return;
+
+              const canvas =
+                root.querySelector("canvas");
+
+              if (
+                drawingAPI &&
+                canvas &&
+                canvas.width > 0 &&
+                canvas.height > 0 &&
+                drawingAPI.getSceneElements().length > 0
+              ) {
+
+                fitDrawing();
+
+                requestAnimationFrame(() => {
 
                   requestAnimationFrame(() => {
 
-                    requestAnimationFrame(() => {
+                    if (window.viewerFailed) return;
 
-                      loading.hidden = true;
+                    clearTimeout(
+                      window.viewerTimeout
+                    );
 
-                      const elapsed = (
-                        (performance.now() - started)
-                        / 1000
-                      ).toFixed(2);
+                    window.viewerReady = true;
 
-                      status.textContent =
-                        "Read-only · " + elapsed + "s";
+                    loading.hidden = true;
 
-                    });
+                    const elapsed = (
+                      (
+                        performance.now()
+                        - window.viewerStartedAt
+                      ) / 1000
+                    ).toFixed(2);
+
+                    status.textContent =
+                      "Read-only · "
+                      + elapsed
+                      + "s";
 
                   });
 
-                }}
+                });
 
-                viewModeEnabled={true}
+                return;
 
-                zenModeEnabled={true}
+              }
 
-                handleKeyboardGlobally={false}
+              requestAnimationFrame(checkCanvas);
 
-                detectScroll={true}
+            }
 
-                isCollaborating={false}
-
-                UIOptions={{
-
-                  canvasActions: {
-
-                    changeViewBackgroundColor: false,
-
-                    clearCanvas: false,
-
-                    export: false,
-
-                    loadScene: false,
-
-                    saveAsImage: false,
-
-                    saveToActiveFile: false,
-
-                    toggleTheme: false,
-
-                  },
-
-                }}
-
-                onLinkOpen={(element, event) => {
-
-                  const link = element.link || "";
-
-                  if (!/^https?:\/\//i.test(link)) {
-
-                    event.preventDefault();
-
-                    status.textContent =
-                      "Internal link: " + link;
-
-                  }
-
-                }}
-
-              />
-
-            );
+            requestAnimationFrame(checkCanvas);
 
           }
 
 
           openNote().catch(error => {
 
-            loading.hidden = true;
+            if (error.name === "AbortError") {
 
-            status.textContent = "Unable to load";
+              window.showViewerError(
+                "The note download exceeded 20 seconds."
+              );
 
-            errorBox.textContent = error.message;
+            } else {
 
-            console.error(error);
+              window.showViewerError(
+                error.message || String(error)
+              );
+
+            }
 
           });
 
           JS
 
-      - name: Build optimised viewer
+      - name: Create Excalidraw component
         run: |
           cd "$RUNNER_TEMP/viewer"
 
-          npx vite build --base=./
+          cat > viewer.jsx <<'JS'
 
-          cp dist/index.html \
-            "$GITHUB_WORKSPACE/quartz/static/view.html"
+          import {
+            Excalidraw
+          } from "@excalidraw/excalidraw";
 
-          cp -r dist/assets \
-            "$GITHUB_WORKSPACE/quartz/static/"
+          import "@excalidraw/excalidraw/index.css";
 
-          FONT_DIR="node_modules/@excalidraw/excalidraw/dist/prod/fonts"
+          export default Excalidraw;
+
+          JS
+
+      - name: Configure Vite
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+
+          cat > vite.config.mjs <<'JS'
+
+          import { defineConfig } from "vite";
+
+          export default defineConfig({
+
+            base: "./",
+
+            build: {
+
+              target: "es2020",
+
+              assetsDir: "viewer-assets",
+
+              sourcemap: false,
+
+              minify: "esbuild",
+
+              chunkSizeWarningLimit: 5000,
+
+            },
+
+            define: {
+
+              "process.env.NODE_ENV":
+                JSON.stringify("production"),
+
+            },
+
+          });
+
+          JS
+
+      - name: Build interactive viewer
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+
+          npx vite build
+
+          test -s dist/index.html
+
+          test -d dist/viewer-assets
+
+      - name: Copy viewer into final Quartz output
+        env:
+          PUBLIC_DIR: ${{ steps.quartz.outputs.output }}
+        run: |
+          set -euo pipefail
+
+          DEST="$PUBLIC_DIR/static"
+
+          mkdir -p "$DEST"
+
+          cp "$RUNNER_TEMP/viewer/dist/index.html" \
+            "$DEST/view.html"
+
+          cp -R "$RUNNER_TEMP/viewer/dist/viewer-assets" \
+            "$DEST/"
+
+          FONT_DIR="$RUNNER_TEMP/viewer/node_modules/@excalidraw/excalidraw/dist/prod/fonts"
 
           if [ -d "$FONT_DIR" ]; then
-
-            cp -r "$FONT_DIR" \
-              "$GITHUB_WORKSPACE/quartz/static/"
-
+            cp -R "$FONT_DIR" "$DEST/"
           fi
 
-      - name: Verify viewer output
+          find quartz/static \
+            -maxdepth 1 \
+            -name "*.excalidraw.md" \
+            -exec cp {} "$DEST/" \;
+
+          test -s "$DEST/view.html"
+
+          echo "Viewer installed successfully."
+
+          echo "Published handwritten notes:"
+
+          find "$DEST" \
+            -maxdepth 1 \
+            -name "*.excalidraw.md" \
+            | wc -l
+
+          echo "Viewer assets:"
+
+          du -sh "$DEST/viewer-assets"
+
+      - name: Install Chromium for viewer testing
         run: |
-          test -s quartz/static/view.html
+          cd "$RUNNER_TEMP/viewer"
 
-          test -d quartz/static/assets
+          npx playwright install --with-deps chromium
 
-          echo "Compressed drawing viewer built successfully."
+      - name: Test interactive viewer before deployment
+        env:
+          PUBLIC_DIR: ${{ steps.quartz.outputs.output }}
+        run: |
+          set -euo pipefail
 
-      - name: Build Quartz website
-        uses: quartz-community/action@v1
+          cd "$RUNNER_TEMP/viewer"
+
+          cat > test-viewer.mjs <<'JS'
+
+          import { chromium } from "playwright";
+
+          import fs from "node:fs";
+
+          import path from "node:path";
+
+          import http from "node:http";
+
+
+          const publicDir = process.env.PUBLIC_DIR;
+
+          const staticDir = path.join(
+            publicDir,
+            "static"
+          );
+
+          const notes = fs.readdirSync(staticDir)
+            .filter(name =>
+              /^[a-f0-9]{24}\.excalidraw\.md$/.test(name)
+            );
+
+          if (!notes.length) {
+
+            console.log(
+              "No drawings available for browser test."
+            );
+
+            process.exit(0);
+
+          }
+
+          const id = notes[0].split(".")[0];
+
+          const types = {
+
+            ".html": "text/html",
+
+            ".js": "text/javascript",
+
+            ".css": "text/css",
+
+            ".md": "text/markdown",
+
+            ".woff2": "font/woff2",
+
+            ".woff": "font/woff",
+
+            ".json": "application/json",
+
+            ".svg": "image/svg+xml",
+
+          };
+
+
+          const server = http.createServer(
+            (request, response) => {
+
+              const url = new URL(
+                request.url,
+                "http://127.0.0.1"
+              );
+
+              const prefix = "/upsc-journal/";
+
+              if (!url.pathname.startsWith(prefix)) {
+
+                response.writeHead(404);
+
+                response.end();
+
+                return;
+
+              }
+
+              const relative = decodeURIComponent(
+                url.pathname.slice(prefix.length)
+              );
+
+              const filename = path.resolve(
+                publicDir,
+                relative
+              );
+
+              if (
+                !filename.startsWith(
+                  path.resolve(publicDir) + path.sep
+                ) ||
+                !fs.existsSync(filename) ||
+                !fs.statSync(filename).isFile()
+              ) {
+
+                response.writeHead(404);
+
+                response.end();
+
+                return;
+
+              }
+
+              response.setHeader(
+                "Content-Type",
+                types[path.extname(filename)]
+                  || "application/octet-stream"
+              );
+
+              fs.createReadStream(filename)
+                .pipe(response);
+
+            }
+          );
+
+          await new Promise(resolve =>
+            server.listen(
+              0,
+              "127.0.0.1",
+              resolve
+            )
+          );
+
+          const port = server.address().port;
+
+          const browser = await chromium.launch({
+            headless: true,
+          });
+
+          try {
+
+            const page = await browser.newPage({
+
+              viewport: {
+                width: 1024,
+                height: 768,
+              },
+
+              hasTouch: true,
+
+            });
+
+            page.on("pageerror", error => {
+
+              console.error(
+                "Browser error:",
+                error.message
+              );
+
+            });
+
+            page.on("response", response => {
+
+              if (response.status() >= 400) {
+
+                console.error(
+                  "Resource failure:",
+                  response.status(),
+                  response.url()
+                );
+
+              }
+
+            });
+
+            await page.goto(
+              `http://127.0.0.1:${port}/upsc-journal/static/view.html?id=${id}`,
+              {
+                waitUntil: "domcontentloaded",
+              }
+            );
+
+            await page.waitForFunction(
+              () =>
+                window.viewerReady ||
+                window.viewerFailed,
+              undefined,
+              {
+                timeout: 40000,
+              }
+            );
+
+            const result = await page.evaluate(
+              () => ({
+
+                ready: window.viewerReady,
+
+                stage: window.viewerStage,
+
+                error: document.getElementById(
+                  "errorText"
+                ).textContent,
+
+                status: document.getElementById(
+                  "status"
+                ).textContent,
+
+                canvases:
+                  document.querySelectorAll(
+                    "#root canvas"
+                  ).length,
+
+              })
+            );
+
+            console.log("Viewer test:", result);
+
+            if (!result.ready || !result.canvases) {
+
+              throw new Error(
+                result.error ||
+                "Viewer failed to initialise."
+              );
+
+            }
+
+            console.log(
+              "Interactive viewer browser test passed."
+            );
+
+          } finally {
+
+            await browser.close();
+
+            server.close();
+
+          }
+
+          JS
+
+          node test-viewer.mjs
+
+      - name: Upload verified website
+        uses: actions/upload-pages-artifact@v5
         with:
-          configuration: |
-            configuration:
-              pageTitle: "My UPSC Journey"
+          path: ${{ steps.quartz.outputs.output }}
 
   deploy:
 
@@ -836,8 +1531,3 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-
-
-
-
-
