@@ -1,0 +1,194 @@
+name: Publish UPSC Journal
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "quartz/**"
+      - ".github/workflows/**"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout notes
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Prepare website
+        run: |
+          mkdir -p content
+          mkdir -p quartz/static
+
+          if [ ! -f content/index.md ]; then
+            echo "# My UPSC Journey" > content/index.md
+          fi
+
+      - name: Create handwriting viewer
+        run: |
+          cat > quartz/static/view.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport"
+                content="width=device-width,initial-scale=1">
+          <title>Handwritten Notes</title>
+
+          <style>
+            body {
+              margin: 0;
+              background: #f4f6f8;
+              color: #243632;
+              font-family: sans-serif;
+            }
+            header {
+              background: white;
+              padding: 16px;
+              position: sticky;
+              top: 0;
+              border-bottom: 1px solid #ddd;
+              display: flex;
+              gap: 12px;
+              align-items: center;
+              flex-wrap: wrap;
+            }
+            button, a {
+              padding: 10px 15px;
+              background: #176b57;
+              color: white;
+              border: 0;
+              border-radius: 6px;
+              text-decoration: none;
+              cursor: pointer;
+            }
+            main {
+              overflow: auto;
+              padding: 12px;
+            }
+            canvas {
+              display: block;
+              margin: auto;
+              background: white;
+              width: 100%;
+            }
+          </style>
+          </head>
+
+          <body>
+          <header>
+            <a href="../">Journal</a>
+            <button id="out" aria-label="Zoom out">−</button>
+            <button id="fit">Fit</button>
+            <button id="in" aria-label="Zoom in">+</button>
+            <span id="status">Loading handwriting...</span>
+          </header>
+
+          <main id="paper"></main>
+
+          <script type="module">
+          const status = document.getElementById("status");
+          const paper = document.getElementById("paper");
+
+          async function loadDrawing() {
+            const id = new URLSearchParams(location.search).get("id");
+
+            if (!/^[a-f0-9]{24}$/.test(id || "")) {
+              throw Error("Invalid note ID");
+            }
+
+            const response = await fetch(
+              "./" + id + ".excalidraw.md"
+            );
+
+            if (!response.ok) {
+              throw Error("Note not found");
+            }
+
+            const markdown = await response.text();
+            const match = markdown.match(
+              /```json\s+([\s\S]*?)```/
+            );
+
+            if (!match) {
+              throw Error("Drawing data missing");
+            }
+
+            const scene = JSON.parse(match[1]);
+
+            const { exportToCanvas } = await import(
+              "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle"
+            );
+
+            const canvas = await exportToCanvas({
+              elements: scene.elements,
+              files: {},
+              appState: {
+                exportBackground: true,
+                viewBackgroundColor: "#ffffff"
+              },
+              maxWidthOrHeight: 8000
+            });
+
+            paper.appendChild(canvas);
+            status.textContent = "Handwritten note";
+
+            let zoom = 100;
+
+            function resize(value) {
+              zoom = Math.max(25, Math.min(500, value));
+              canvas.style.width = zoom + "%";
+            }
+
+            document.getElementById("in").onclick =
+              () => resize(zoom + 25);
+
+            document.getElementById("out").onclick =
+              () => resize(zoom - 25);
+
+            document.getElementById("fit").onclick =
+              () => resize(100);
+          }
+
+          loadDrawing().catch(error => {
+            status.textContent = error.message;
+          });
+          </script>
+          </body>
+          </html>
+          HTML
+
+      - name: Build Quartz website
+        uses: quartz-community/action@v1
+        with:
+          configuration: |
+            configuration:
+              pageTitle: "My UPSC Journey"
+
+  deploy:
+    needs: build
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5
