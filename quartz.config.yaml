@@ -1,0 +1,6 @@
+extends: default
+
+configuration:
+  pageTitle: "My UPSC Journey"
+  baseUrl: "psgowri.github.io/UPSC-Journal"
+  enableSPA: false
