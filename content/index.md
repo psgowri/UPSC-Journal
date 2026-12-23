@@ -15,24 +15,40 @@ title: "My UPSC Journey"
 
 </details>
 
-<details>
+<details open>
 <summary><strong>📅 Study Calendar</strong></summary>
 
-<div id="study-calendar-wrapper" style="font-family:inherit">
+<div id="study-calendar-wrapper" style="
+  font-family:inherit;
+  background:#faf6ee;
+  border:1px solid #e6dcc8;
+  border-radius:14px;
+  padding:1rem 1.1rem;
+  margin-top:0.5rem;
+  box-shadow:0 4px 16px rgba(60,48,30,0.06);
+">
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-  <button id="cal-prev" style="background:none;border:1px solid #444;color:inherit;padding:4px 10px;border-radius:6px;cursor:pointer">‹</button>
-  <strong id="cal-month-label" style="font-size:1rem"></strong>
-  <button id="cal-next" style="background:none;border:1px solid #444;color:inherit;padding:4px 10px;border-radius:6px;cursor:pointer">›</button>
-</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem">
+    <button id="cal-prev" style="
+      background:#f3ead8;border:1px solid #dcccb0;color:#4a3f31;
+      width:32px;height:32px;border-radius:8px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    ">‹</button>
+    <strong id="cal-month-label" style="font-size:1rem;color:#3d3327;letter-spacing:0.02em"></strong>
+    <button id="cal-next" style="
+      background:#f3ead8;border:1px solid #dcccb0;color:#4a3f31;
+      width:32px;height:32px;border-radius:8px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    ">›</button>
+  </div>
 
-<div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+  <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center"></div>
 
-<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.75rem;font-size:0.78rem;opacity:0.8">
-  <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#218651;vertical-align:middle;margin-right:4px"></span>Good (≥50%)</span>
-  <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ef9999;vertical-align:middle;margin-right:4px"></span>Low (&lt;50%)</span>
-  <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#555;vertical-align:middle;margin-right:4px"></span>No data</span>
-</div>
+  <div style="display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:0.9rem;padding-top:0.65rem;border-top:1px solid #ebe1ce;font-size:0.78rem;color:#5c5142">
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#218651;vertical-align:middle;margin-right:5px"></span>Good (≥50%)</span>
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#ef9999;vertical-align:middle;margin-right:5px"></span>Low (&lt;50%)</span>
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#efe6d5;border:1px solid #dcccb0;vertical-align:middle;margin-right:5px"></span>No data</span>
+  </div>
 
 </div>
 
@@ -57,27 +73,23 @@ title: "My UPSC Journey"
     label.textContent = months[current.getMonth()] + " " + current.getFullYear();
     grid.innerHTML = "";
 
-    // Day headers
     days.forEach(d => {
       const h = document.createElement("div");
       h.textContent = d;
-      h.style.cssText = "font-size:0.72rem;opacity:0.6;padding:2px 0;font-weight:600";
+      h.style.cssText = "font-size:0.72rem;color:#7a6c58;padding:4px 0;font-weight:600;letter-spacing:0.03em";
       grid.appendChild(h);
     });
 
     const year  = current.getFullYear();
     const month = current.getMonth();
-    const firstDay = new Date(year, month, 1).getDay(); // 0=Sun
-    // Convert Sunday-based to Monday-based offset
+    const firstDay = new Date(year, month, 1).getDay();
     const offset = (firstDay === 0) ? 6 : firstDay - 1;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    // Empty cells before first day
     for(let i = 0; i < offset; i++){
       grid.appendChild(document.createElement("div"));
     }
 
-    // Day cells
     for(let d = 1; d <= daysInMonth; d++){
       const mm   = String(month + 1).padStart(2,"0");
       const dd   = String(d).padStart(2,"0");
@@ -86,29 +98,39 @@ title: "My UPSC Journey"
 
       const cell = document.createElement("div");
       cell.style.cssText = `
-        width:100%;aspect-ratio:1;border-radius:6px;
+        width:100%;aspect-ratio:1;border-radius:9px;
         display:flex;flex-direction:column;align-items:center;
-        justify-content:center;font-size:0.7rem;cursor:default;
-        position:relative;transition:transform 0.15s;
+        justify-content:center;font-size:0.74rem;cursor:default;
+        position:relative;transition:transform 0.15s ease,box-shadow 0.15s ease;
+        box-sizing:border-box;
       `;
 
       if(data){
         const pct  = data.total > 0 ? data.done / data.total : 0;
         const good = pct >= 0.5;
         cell.style.background = good ? "#218651" : "#ef9999";
-        cell.style.color       = good ? "#fff"    : "#333";
-        cell.style.cursor      = "pointer";
+        cell.style.color      = good ? "#fff"    : "#3d2929";
+        cell.style.border     = good ? "1px solid #1b6e42" : "1px solid #df8282";
+        cell.style.cursor     = "pointer";
         cell.title = `${key}: ${data.done}/${data.total}`;
-        cell.innerHTML = `<span style="font-weight:700">${d}</span><span style="font-size:0.6rem;opacity:0.9">${data.done}/${data.total}</span>`;
+        cell.innerHTML = `<span style="font-weight:700;line-height:1.1">${d}</span><span style="font-size:0.58rem;opacity:0.92">${data.done}/${data.total}</span>`;
         cell.addEventListener("click", () => {
           window.location.href = data.link;
         });
-        cell.addEventListener("mouseenter", () => cell.style.transform = "scale(1.12)");
-        cell.addEventListener("mouseleave", () => cell.style.transform = "scale(1)");
+        cell.addEventListener("mouseenter", () => {
+          cell.style.transform = "translateY(-2px) scale(1.04)";
+          cell.style.boxShadow = "0 4px 10px rgba(0,0,0,0.12)";
+        });
+        cell.addEventListener("mouseleave", () => {
+          cell.style.transform = "none";
+          cell.style.boxShadow = "none";
+        });
       } else {
-        cell.style.background = "#2a2a2a";
-        cell.style.color      = "#888";
-        cell.innerHTML = `<span>${d}</span>`;
+        cell.style.background = "#efe6d5";
+        cell.style.border     = "1px solid #e2d5be";
+        cell.style.color      = "#6e6150";
+        cell.title = `${key}: No data`;
+        cell.innerHTML = `<span style="font-weight:500">${d}</span>`;
       }
 
       grid.appendChild(cell);
@@ -213,3 +235,7 @@ title: "My UPSC Journey"
 
 
 
+
+
+
+    
