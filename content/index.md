@@ -4,7 +4,7 @@ title: "My UPSC Journey"
 
 # My UPSC Journey
 
-Studying since 9 December 2026
+Studying since 23 December 2026
 
 ## Progress
 
