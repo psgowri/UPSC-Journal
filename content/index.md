@@ -2,105 +2,54 @@
 title: "My UPSC Journey"
 ---
 
-<style>
-  .rustic-page {
-    --parchment: #241d17;
-    --linen: #2e251d;
-    --kraft: #3d3126;
-    --rule: #5c4938;
-    --ink: #efe5d5;
-    --muted: #bfa98e;
-    --accent: #c78b63;
-    --forest: #3b7d5e;
-    --forest-border: #2b5e46;
-    --terracotta: #b86b54;
-    --terra-border: #94513d;
-    --photo-frame: #2b221a;
-    --shadow: rgba(0, 0, 0, 0.35);
-    --inset: rgba(255, 236, 205, 0.04);
-    color: var(--ink);
-    font-family: Georgia, "Times New Roman", serif;
-  }
-  @media (prefers-color-scheme: light) {
-    .rustic-page {
-      --parchment: #f7f1e3;
-      --linen: #efe6d2;
-      --kraft: #e2d3b5;
-      --rule: #cbb794;
-      --ink: #3b2f23;
-      --muted: #6f5e4b;
-      --accent: #8c5a3c;
-      --forest: #2d6a4f;
-      --forest-border: #214f3b;
-      --terracotta: #c97b63;
-      --terra-border: #ab624c;
-      --photo-frame: #fbf7ee;
-      --shadow: rgba(59, 47, 35, 0.08);
-      --inset: rgba(255, 250, 240, 0.7);
-    }
-  }
-  .rustic-card { background: var(--parchment); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.15rem; margin: 0.75rem 0; box-shadow: 0 6px 18px var(--shadow), inset 0 0 0 1px var(--inset); }
-  .rustic-card summary { cursor: pointer; list-style: none; letter-spacing: 0.03em; color: var(--ink); }
-  .rustic-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.85rem; }
-  .rustic-stat { background: var(--linen); border: 1px solid var(--kraft); border-radius: 8px; padding: 0.6rem 0.75rem; }
-  .rustic-stat span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .rustic-stat strong { font-size: 1.05rem; color: var(--ink); }
-  .rustic-cal-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; padding-bottom: 0.55rem; border-bottom: 1px dashed var(--rule); }
-  .rustic-cal-btn { background: var(--linen); border: 1px solid var(--rule); color: var(--ink); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1.15rem; }
-  .rustic-cal-legend { display: flex; gap: 1.15rem; flex-wrap: wrap; margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px dashed var(--rule); font-size: 0.78rem; color: var(--muted); }
-  .rustic-affirmation-box { border-left: 3px solid var(--accent); padding: 0.8rem 1.05rem; margin: 0.8rem 0 0.65rem; border-radius: 0 8px 8px 0; background: var(--linen); font-style: italic; line-height: 1.65; color: var(--ink); }
-  .rustic-affirmation-btn { background: var(--linen); border: 1px solid var(--accent); color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.82rem; font-family: inherit; }
-  .rustic-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-top: 1.1rem; }
-  .rustic-photo { background: var(--photo-frame); border: 1px solid var(--rule); border-radius: 6px; padding: 0.5rem 0.5rem 0.85rem; box-shadow: 0 5px 14px var(--shadow); transition: transform 0.2s ease; }
-  .rustic-photo:hover { transform: translateY(-3px) rotate(-0.6deg); }
-  .rustic-photo img { width: 100%; height: auto; display: block; border-radius: 4px; filter: sepia(0.18) contrast(0.98); }
-</style>
+# My UPSC Journey
 
-<div class="rustic-page">
+Studying since 23 December 2026 · [Study analytics](analytics.md)
 
-<details class="rustic-card" open>
-<summary><strong>📜 Field Progress</strong></summary>
-<div class="rustic-stats">
-<div class="rustic-stat"><span>Days since start</span><strong>2</strong></div>
-<div class="rustic-stat"><span>Handwritten notes</span><strong>19</strong></div>
-<div class="rustic-stat"><span>Microtopics</span><strong>19 / 41</strong></div>
-<div class="rustic-stat"><span>Completion</span><strong>46.3%</strong></div>
-<div class="rustic-stat"><span>Full days</span><strong>0</strong></div>
-<div class="rustic-stat"><span>Pending</span><strong>22</strong></div>
-<div class="rustic-stat"><span>Revisions</span><strong>0 / 0</strong></div>
-</div>
-</details>
+## Study streak
 
-<details class="rustic-card" open>
-<summary><strong>🕯️ Study Ledger Calendar</strong></summary>
-<div id="study-calendar-wrapper" style="margin-top:0.85rem">
-<div class="rustic-cal-bar">
-<button id="cal-prev" class="rustic-cal-btn" aria-label="Previous month">‹</button>
-<strong id="cal-month-label" style="font-size:1.05rem;letter-spacing:0.04em"></strong>
-<button id="cal-next" class="rustic-cal-btn" aria-label="Next month">›</button>
-</div>
-<div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center"></div>
-<div class="rustic-cal-legend">
-<span><span class="cal-swatch-good" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px"></span>Good (≥50%)</span>
-<span><span class="cal-swatch-low" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px"></span>Low (&lt;50%)</span>
-<span><span class="cal-swatch-empty" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px"></span>Uncovered</span>
-</div>
-</div>
-<script>(function(){const studyData={"2026-12-23":{done:19,total:20,link:"2026-12-23"},"2026-12-24":{done:0,total:21,link:"2026-12-24"}};const months=["January","February","March","April","May","June","July","August","September","October","November","December"];const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];let current=new Date(2026,11,1);function getPalette(){const root=document.querySelector(".rustic-page");const cs=root?getComputedStyle(root):null;const val=(k,f)=>(cs&&cs.getPropertyValue(k).trim())||f;return{muted:val("--muted","#bfa98e"),forest:val("--forest","#3b7d5e"),forestBorder:val("--forest-border","#2b5e46"),terra:val("--terracotta","#b86b54"),terraBorder:val("--terra-border","#94513d"),linen:val("--linen","#2e251d"),rule:val("--rule","#5c4938")}}function applySwatches(pal){const g=document.querySelector(".cal-swatch-good"),l=document.querySelector(".cal-swatch-low"),e=document.querySelector(".cal-swatch-empty");if(g){g.style.background=pal.forest;g.style.border=`1px solid ${pal.forestBorder}`}if(l){l.style.background=pal.terra;l.style.border=`1px solid ${pal.terraBorder}`}if(e){e.style.background=pal.linen;e.style.border=`1px dashed ${pal.rule}`}}function render(){const grid=document.getElementById("cal-grid"),label=document.getElementById("cal-month-label");if(!grid||!label)return;const pal=getPalette();applySwatches(pal);label.textContent=months[current.getMonth()]+" "+current.getFullYear();grid.innerHTML="";days.forEach(d=>{const h=document.createElement("div");h.textContent=d;h.style.cssText=`font-size:0.72rem;color:${pal.muted};padding:4px 0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase`;grid.appendChild(h)});const y=current.getFullYear(),m=current.getMonth(),first=new Date(y,m,1).getDay(),offset=first===0?6:first-1,totalDays=new Date(y,m+1,0).getDate();for(let i=0;i<offset;i++)grid.appendChild(document.createElement("div"));for(let d=1;d<=totalDays;d++){const key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,data=studyData[key],cell=document.createElement("div");cell.style.cssText="width:100%;aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.76rem;cursor:default;position:relative;transition:transform 0.15s ease,box-shadow 0.15s ease;box-sizing:border-box";if(data){const pct=data.total>0?data.done/data.total:0,good=pct>=0.5;cell.style.background=good?pal.forest:pal.terra;cell.style.color="#fbf7ee";cell.style.border=good?`1px solid ${pal.forestBorder}`:`1px solid ${pal.terraBorder}`;cell.style.cursor="pointer";cell.title=`${key}: ${data.done}/${data.total}`;cell.innerHTML=`<span style="font-weight:700;line-height:1.1">${d}</span><span style="font-size:0.58rem;opacity:0.92">${data.done}/${data.total}</span>`;cell.addEventListener("click",()=>{window.location.href=data.link});cell.addEventListener("mouseenter",()=>{cell.style.transform="translateY(-2px) scale(1.04)";cell.style.boxShadow="0 4px 10px rgba(0,0,0,0.28)"});cell.addEventListener("mouseleave",()=>{cell.style.transform="none";cell.style.boxShadow="none"})}else{cell.style.background=pal.linen;cell.style.border=`1px dashed ${pal.rule}`;cell.style.color=pal.muted;cell.title=`${key}: Uncovered`;cell.innerHTML=`<span style="font-weight:500">${d}</span>`}grid.appendChild(cell)}}document.getElementById("cal-prev").addEventListener("click",()=>{current.setMonth(current.getMonth()-1);render()});document.getElementById("cal-next").addEventListener("click",()=>{current.setMonth(current.getMonth()+1);render()});const mq=window.matchMedia("(prefers-color-scheme: light)");if(mq&&mq.addEventListener)mq.addEventListener("change",render);render()})();</script>
-</details>
+Current: **0** · Best: **1** · Consecutive days above 50%
 
-<details class="rustic-card" open>
-<summary><strong>🪶 Daily Affirmation</strong></summary>
-<div id="daily-affirmation" class="rustic-affirmation-box"></div>
-<button id="affirmation-btn" class="rustic-affirmation-btn">✦ Turn Page</button>
-<script>(function(){const affirmations=["I picture finding my name on the UPSC CSE 2028 final list. Today, I sit down and do the work that brings me closer.","Every page I read today is a brick in the foundation of my IAS career.","In Prelims, I read carefully and trust the reasoning I have practised.","In Mains, I answer the question asked. I make my point clearly and support it with evidence.","In the interview, I listen closely and have the courage to say when I don't know.","I am becoming the IAS officer I would want to meet on a difficult day.","Consistency is my superpower. I show up even when motivation fades.","Hard days are part of the process. I adapt, I persist, I grow.","I do not need to be perfect today — I need to be present and focused.","My notes, my revisions, my effort — they are all compounding silently.","I trust the process. Every microtopic I complete moves me forward.","I study with intention. Quality over quantity, always.","The rank I want demands the discipline I am building right now.","I am not competing with others — I am becoming the best version of myself.","Each revision makes the knowledge mine. I revise with purpose.","I write clearly, think critically, and answer with confidence.","Difficult questions are opportunities to show what I know.","I protect my study time because my dream is worth protecting.","Small progress every day leads to extraordinary results by exam day.","I am calm under pressure. I have prepared for this moment.","My dedication today is the story I will tell after I clear UPSC.","I choose focus over distraction, depth over shortcuts.","Every hour of honest study is an investment that will pay off.","I believe in my preparation and I back it with daily action.","The IAS officer I am becoming is shaped by the student I am today."];function getDailyAffirmation(){const t=new Date(),s=t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate();return affirmations[s%affirmations.length]}function showRandom(){const el=document.getElementById("daily-affirmation");if(el)el.textContent=affirmations[Math.floor(Math.random()*affirmations.length)]}const el=document.getElementById("daily-affirmation");if(el)el.textContent=getDailyAffirmation();const btn=document.getElementById("affirmation-btn");if(btn)btn.addEventListener("click",showRandom)})();</script>
-</details>
+Today: **0/21 (0.0%)**
 
-<div class="rustic-gallery">
-<figure class="rustic-photo"><img src="https://i.pinimg.com/474x/44/8d/b2/448db233563996baab8692739fc52e0e.jpg" alt="UPSC CSE inspiration 1" loading="lazy"></figure>
-<figure class="rustic-photo"><img src="https://i.pinimg.com/474x/86/e6/bb/86e6bb711fcff629e50f5e235e27b04a.jpg" alt="UPSC CSE inspiration 2" loading="lazy"></figure>
-<figure class="rustic-photo"><img src="https://i.pinimg.com/474x/f7/d6/aa/f7d6aa5e81067f202b111b0f3c03cd41.jpg" alt="UPSC CSE inspiration 3" loading="lazy"></figure>
-<figure class="rustic-photo"><img src="https://i.pinimg.com/474x/0c/f7/37/0cf7370cfa97a614bc16297cc3fc81ac.jpg" alt="UPSC CSE inspiration 4" loading="lazy"></figure>
-</div>
+## Pass 1 revisions
 
-</div>
+<div style="border:1px solid var(--lightgray);border-radius:8px;padding:1rem"><details><summary>Overdue (0)</summary></details><details open><summary>Due today (0)</summary></details><details><summary>Upcoming (0)</summary></details></div>
+
+## Progress
+
+- Days since start: **2**
+- Handwritten notes: **19**
+- Completed microtopics: **19/41**
+- Completion: **46.3%**
+- Fully completed days: **0**
+- Pending microtopics: **22**
+- Planned passes 2 and 3: **0/0**
+
+## Syllabus checklist
+
+<details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>GS1</strong> · 0/13 (0.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>Indian Culture: salient aspects of Art Forms, Literature and Architecture from ancient to modern times</strong> · 0/13 (0.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.1 Sculptural Art in India</strong> · 0/8 (0.0%)</summary><ul><li>☐ Sculptures of Harappan Civilisation (pending)</li><li>☐ Sculptures of Mauryan Age (pending)</li><li>☐ Post-Mauryan Period Sculptures (pending)</li><li>☐ Jain Sculptures (pending)</li><li>☐ Buddhist Sculpture (pending)</li><li>☐ Gupta Sculpture (pending)</li><li>☐ Medieval School of Sculpture (pending)</li><li>☐ Modern Indian Sculpture (pending)</li></ul></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.2 Architecture in Ancient India</strong> · 0/5 (0.0%)</summary><ul><li>☐ Harappan Period Architecture (pending)</li><li>☐ Mauryan Architecture (pending)</li><li>☐ Post-Mauryan Period &amp; Gupta Period Architecture (pending)</li><li>☐ Temples of Khajuraho (pending)</li><li>☐ Temples of Odisha (pending)</li></ul></details></details></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>GS2</strong> · 5/5 (100.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>Indian Constitution: historical underpinnings, evolution, features, amendments, significant provisions and basic structure</strong> · 5/5 (100.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.1 Historical Evolution &amp; Features</strong> · 5/5 (100.0%)</summary><ul><li>✓ Importance of Constitution <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=42f86ef9840905ca29dec3a8&amp;v=75c49f87963706aa">Note 1</a></li><li>✓ Historical evolution <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=c3ab5b3ce08654d0a38a4c1d&amp;v=af4ead2a4210b384">Note 1</a></li><li>✓ Constituent Assembly <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=e6bc605224b24c5a4e813ced&amp;v=abd2740e052b2809">Note 1</a></li><li>✓ Objectives of the Constitution <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=46a2bd9f0dd3014548cdda2f&amp;v=7bdc287a9dc3dafa">Note 1</a></li><li>✓ Salient features (Unitary/Federal features, Parliamentary vs Presidential) <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=4c138c82d22f48218eb8c085&amp;v=c781632f7fa7a8de">Note 1</a></li></ul></details></details></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>GS3</strong> · 0/8 (0.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>Indian Economy and issues relating to planning, mobilization of resources, growth, development and employment</strong> · 0/8 (0.0%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.1 Indian Economy &amp; Planning</strong> · 0/4 (0.0%)</summary><ul><li>☐ Pre-independence Economy (Eve of Independence, Challenges, Features) (pending)</li><li>☐ Post-Independence (Agriculture, Industry, Services) (pending)</li><li>☐ Phases of Economic Development (Nehruvian Socialist Economy, Economic Reforms) (pending)</li><li>☐ Planning (Objectives, History, Analysis of each plan) (pending)</li></ul></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.2 Growth &amp; Development</strong> · 0/4 (0.0%)</summary><ul><li>☐ National Income (GDP, GNP, NDP, NNP, Personal Income) (pending)</li><li>☐ Economic Growth vs Economic Development (pending)</li><li>☐ Measures (Real per capita income, HDI, GDP, Gender-related Index, Poverty Index) (pending)</li><li>☐ MDGs / SDGs and India (pending)</li></ul></details></details></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>PSY1</strong> · 14/15 (93.3%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>TOPIC 1: Introduction to Psychology</strong> · 14/15 (93.3%)</summary><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.1 Definition &amp; Nature of Psychology</strong> · 5/5 (100.0%)</summary><ul><li>✓ Definition of Psychology - Science of Mind and Behaviour <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=ef3ad520b33cdcf3c2703bd6&amp;v=b6fad4585e10b1cd">Note 1</a></li><li>✓ Psychology as a Scientific Discipline <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=2bcf64c8c3ed4c3619ed0920&amp;v=c6534f024d35f758">Note 1</a></li><li>✓ Goals of Psychology: Description, Explanation, Prediction, Control <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=5d01b624592da3b949917eca&amp;v=6cf35cc33c3e09a9">Note 1</a></li><li>✓ Subject Matter of Psychology <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=d2901f255d4c30916fe81b70&amp;v=c84a58167a780155">Note 1</a></li><li>✓ Scope of Modern Psychology <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=52fd8ffb54a0e3803f64334f&amp;v=8ef6d7511192a3cd">Note 1</a></li></ul></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.2 Historical Antecedents of Psychology</strong> · 8/9 (88.9%)</summary><ul><li>☐ Pre-Scientific Period: Philosophy and Psychology (pending)</li><li>✓ Structuralism - Wilhelm Wundt, Edward Titchener <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=33978d721f2edd015776a0c6&amp;v=4649910ffcbc2980">Note 1</a></li><li>✓ Functionalism - William James, John Dewey <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=cd3e19ded7024c85c524fbfd&amp;v=9ed42ea2d8607827">Note 1</a></li><li>✓ Behaviourism - Watson, Skinner <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=ecb0a8d5f5ecbe0b56b34526&amp;v=fed79eb9f6a97ba1">Note 1</a></li><li>✓ Psychoanalysis - Freud <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=6442d2d9a8df0055835d493e&amp;v=a5561d115f984e5a">Note 1</a></li><li>✓ Gestalt Psychology - Wertheimer, Koffka, Kohler <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=537211a4dc7124f9a1505131&amp;v=704f44e101decf27">Note 1</a></li><li>✓ Humanistic Psychology - Maslow, Rogers <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=0a6ea9d3fb3bdba93456e9c7&amp;v=45c15d4131112397">Note 1</a></li><li>✓ Cognitive Revolution <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=64f5ac9459f77b4dad763889&amp;v=a926efbec56ded50">Note 1</a></li><li>✓ Neuroscience Approach <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=f3892168c81b9335d178b5bf&amp;v=2cc7ea7a3a4b1fd8">Note 1</a></li></ul></details><details style="padding:.45rem 0 .45rem .6rem;border-left:2px solid #16856b"><summary style="cursor:pointer"><strong>1.3 Trends in 21st Century Psychology</strong> · 1/1 (100.0%)</summary><ul><li>✓ Positive Psychology <a href="https://psgowri.github.io/UPSC-Journal/static/view.html?id=a927f6fce4ac50b23f6aac82&amp;v=ee7f1273600f0c2a">Note 1</a></li></ul></details></details></details>
+
+## Study Heatmap
+
+<div style="display:flex;flex-wrap:wrap"><a href="https://psgowri.github.io/UPSC-Journal/2026-12-23" aria-label="2026-12-23: 19/20 (95.0%)"><span title="2026-12-23: 19/20 (95.0%)" style="display:inline-block;width:16px;height:16px;margin:2px;border-radius:3px;background-color:#218651"></span></a><a href="https://psgowri.github.io/UPSC-Journal/2026-12-24" aria-label="2026-12-24: 0/21 (0.0%)"><span title="2026-12-24: 0/21 (0.0%)" style="display:inline-block;width:16px;height:16px;margin:2px;border-radius:3px;background-color:#ef9999"></span></a></div>
+
+## Study Calendar
+
+🎯 Test day
+
+
+### December 2026
+
+| Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|
+||1|2|3|4|5|6|
+|7|8|9|10|11|12|13 🎯|
+|14|15|16|17|18|19|20|
+|21|22|[23 19/20](2026-12-23.md)|[24 0/21](2026-12-24.md)|25|26|27 🎯|
+|28|29|30|31||||
+
+## Recent Study Logs
+
+- [2026-12-24 - 0/21 (0.0%)](2026-12-24.md)
+- [2026-12-23 - 19/20 (95.0%)](2026-12-23.md)
