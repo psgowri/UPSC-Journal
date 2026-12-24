@@ -4,3 +4,8 @@ configuration:
   pageTitle: "My UPSC Journey"
   baseUrl: "psgowri.github.io/UPSC-Journal"
   enableSPA: false
+
+plugins:
+  - source: "@quartz-community/graph"
+    enabled: false
+
